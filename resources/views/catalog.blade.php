@@ -1,6 +1,23 @@
 @extends('layouts.site')
 
 @section('title', $heading)
+@section('description', $seoDescription)
+@section('canonical', $seoCanonical)
+@section('robots', $seoRobots)
+
+@section('jsonld')
+    @php
+        $catalogSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'CollectionPage',
+            'name' => $heading,
+            'url' => $seoCanonical,
+            'inLanguage' => 'ar',
+            'description' => $seoDescription,
+        ];
+    @endphp
+    <script type="application/ld+json">@json($catalogSchema)</script>
+@endsection
 
 @section('content')
     @php
@@ -45,7 +62,7 @@
         </select>
         @if (! request()->routeIs('series') && ! request()->routeIs('movies'))
             <select name="type" aria-label="النوع">
-                <option value="">الكل (أفلام ومسلسلات)</option>
+                <option value="">كل الأنواع</option>
                 <option value="series" @selected($type === 'series')>مسلسلات</option>
                 <option value="movie" @selected($type === 'movie')>أفلام</option>
             </select>

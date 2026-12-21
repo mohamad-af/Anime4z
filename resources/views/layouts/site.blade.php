@@ -5,15 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0f0c0a">
     <meta name="format-detection" content="telephone=no">
-    <meta name="description" content="Anime4z — أفلام ومسلسلات أنمي، مشاهدة عبر السيرفرات وروابط التحميل.">
-    <title>@hasSection('title')@yield('title') — Anime4z @else Anime4z @endif</title>
+    <meta name="author" content="Anime4z">
+    @include('partials.seo')
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/anime4z.css') }}?v={{ filemtime(public_path('css/anime4z.css')) }}">
 </head>
 <body>
+    <a class="skip-link" href="#content">تخطي إلى المحتوى</a>
     <div class="atmosphere" aria-hidden="true"></div>
     <header class="site-header">
         <div class="header-inner">
@@ -55,7 +57,7 @@
         </div>
     </header>
 
-    <main>
+    <main id="content">
         @yield('content')
     </main>
 

@@ -9,9 +9,13 @@ use App\Http\Controllers\Admin\VideoLinkController;
 use App\Http\Controllers\AnimeController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\WatchController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/robots.txt', RobotsController::class)->name('robots');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/series', [CatalogController::class, 'index'])->name('series');
 Route::get('/movies', [CatalogController::class, 'index'])->name('movies');

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0f0c0a">
     <meta name="format-detection" content="telephone=no">
+    <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'لوحة التحكم') — Anime4z</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">

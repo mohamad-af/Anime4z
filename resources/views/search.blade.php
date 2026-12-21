@@ -1,6 +1,9 @@
 @extends('layouts.site')
 
-@section('title', 'بحث')
+@section('title', $q !== '' ? 'بحث: '.$q : 'بحث')
+@section('description', $q !== '' ? 'نتائج البحث عن '.$q.' في مكتبة Anime4z.' : 'ابحث في مكتبة Anime4z عن أفلام ومسلسلات الأنمي.')
+@section('canonical', $seoCanonical)
+@section('robots', 'noindex, follow')
 
 @section('content')
     <section class="page-head" style="margin-bottom: 18px;">

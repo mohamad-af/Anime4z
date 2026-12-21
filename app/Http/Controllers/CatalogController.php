@@ -60,13 +60,43 @@ class CatalogController extends Controller
             default => 'كل الأعمال',
         };
 
+        $animes = $query->paginate(24)->withQueryString();
+        $sort = $request->string('sort')->toString();
+        $hasFilters = $request->filled('q')
+            || $request->filled('genre')
+            || $request->filled('status')
+            || $request->filled('year')
+            || $request->filled('type')
+            || ($sort !== '' && $sort !== 'latest');
+
+        $canonical = match (true) {
+            $genre !== null => route('genres.show', $genre),
+            $request->routeIs('movies') => route('movies'),
+            $request->routeIs('series') => route('series'),
+            default => route('browse'),
+        };
+
+        if (! $hasFilters && $animes->currentPage() > 1) {
+            $canonical .= '?page='.$animes->currentPage();
+        }
+
+        $description = match (true) {
+            $genre !== null => 'شاهد أفلام ومسلسلات الأنمي في تصنيف '.$genre->name.' على Anime4z.',
+            $type === 'movie' => 'تصفح أفلام الأنمي على Anime4z وافتح صفحة كل فيلم للمشاهدة.',
+            $type === 'series' => 'تصفح مسلسلات الأنمي على Anime4z وافتح صفحة كل مسلسل وحلقاته.',
+            default => 'تصفح مكتبة Anime4z الكاملة من أفلام ومسلسلات الأنمي.',
+        };
+
         return view('catalog', [
-            'animes' => $query->paginate(24)->withQueryString(),
+            'animes' => $animes,
             'genres' => Genre::query()->orderBy('name')->get(),
             'years' => Anime::query()->published()->whereNotNull('release_year')->distinct()->orderByDesc('release_year')->pluck('release_year'),
             'heading' => $heading,
             'activeGenre' => $genre,
             'type' => $type,
+            'seoDescription' => $description,
+            'seoCanonical' => $canonical,
+            'seoRobots' => $hasFilters ? 'noindex, follow' : 'index, follow',
         ]);
     }
 
@@ -92,6 +122,7 @@ class CatalogController extends Controller
         return view('search', [
             'animes' => $animes,
             'q' => $q,
+            'seoCanonical' => $q !== '' ? route('search', ['q' => $q]) : route('search'),
         ]);
     }
 

@@ -1,6 +1,49 @@
 @extends('layouts.site')
 
 @section('title', $anime->title_ar.' — '.$episode->label())
+@section('description', \App\Support\Seo::description($episode->synopsis ?: $anime->synopsis))
+@section('canonical', route('watch', [$anime, $episode]))
+@section('og_image', $episode->thumbnail_url ?: $anime->poster_url ?: $anime->cover_url)
+@section('og_type', 'video.episode')
+
+@section('jsonld')
+    @php
+        $watchSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => $anime->type === 'movie' ? 'Movie' : 'TVEpisode',
+            'name' => $episode->title,
+            'description' => $episode->synopsis ?: $anime->synopsis,
+            'url' => route('watch', [$anime, $episode]),
+            'inLanguage' => 'ar',
+            'image' => \App\Support\Seo::absoluteUrl($episode->thumbnail_url ?: $anime->poster_url ?: $anime->cover_url),
+            'episodeNumber' => $episode->number,
+        ];
+
+        if ($anime->type !== 'movie') {
+            $watchSchema['partOfSeries'] = [
+                '@type' => 'TVSeries',
+                'name' => $anime->title_ar,
+                'url' => route('anime.show', $anime),
+            ];
+            $watchSchema['partOfSeason'] = [
+                '@type' => 'TVSeason',
+                'seasonNumber' => $episode->season?->number ?: 1,
+            ];
+        }
+
+        $breadcrumbSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'الرئيسية', 'item' => route('home')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $anime->title_ar, 'item' => route('anime.show', $anime)],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $episode->label(), 'item' => route('watch', [$anime, $episode])],
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">@json($watchSchema)</script>
+    <script type="application/ld+json">@json($breadcrumbSchema)</script>
+@endsection
 
 @section('content')
     <section class="watch-layout">

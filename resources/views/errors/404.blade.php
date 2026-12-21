@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0f0c0a">
+    <meta name="robots" content="noindex, follow">
+    <meta name="description" content="الصفحة المطلوبة غير موجودة على Anime4z.">
+    <link rel="canonical" href="{{ url()->current() }}">
     <title>الصفحة غير موجودة — Anime4z</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">

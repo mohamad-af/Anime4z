@@ -1,6 +1,34 @@
 @extends('layouts.site')
 
+@section('description', 'Anime4z مكتبة عربية لأفلام ومسلسلات الأنمي. تصفح الأعمال، شاهد الحلقات، وافتح صفحات الأفلام والمسلسلات.')
+@section('canonical', route('home'))
+@section('og_image', $hero?->cover_url ?: $hero?->poster_url)
+
+@section('jsonld')
+    @php
+        $homeSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'CollectionPage',
+            'name' => 'Anime4z',
+            'url' => route('home'),
+            'inLanguage' => 'ar',
+            'description' => 'مكتبة أفلام ومسلسلات الأنمي',
+        ];
+    @endphp
+    <script type="application/ld+json">@json($homeSchema)</script>
+@endsection
+
 @section('content')
+    @unless ($hero)
+        <section class="page-head">
+            <div class="page-head-text">
+                <p class="kicker">Anime4z</p>
+                <h1>أفلام ومسلسلات الأنمي</h1>
+                <p class="lede">تصفح المكتبة وابدأ المشاهدة من صفحات الأعمال.</p>
+            </div>
+        </section>
+    @endunless
+
     @if ($hero)
         <section class="hero">
             <div class="hero-card">

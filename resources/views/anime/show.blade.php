@@ -1,8 +1,64 @@
 @extends('layouts.site')
 
 @section('title', $anime->title_ar)
+@section('description', \App\Support\Seo::description($anime->synopsis))
+@section('canonical', route('anime.show', $anime))
+@section('og_image', $anime->poster_url ?: $anime->cover_url)
+@section('og_type', $anime->type === 'movie' ? 'video.movie' : 'video.tv_show')
+
+@section('jsonld')
+    @php
+        $animeSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => $anime->type === 'movie' ? 'Movie' : 'TVSeries',
+            'name' => $anime->title_ar,
+            'alternateName' => $anime->title_en,
+            'description' => $anime->synopsis,
+            'url' => route('anime.show', $anime),
+            'inLanguage' => 'ar',
+            'image' => \App\Support\Seo::absoluteUrl($anime->poster_url ?: $anime->cover_url),
+            'genre' => $anime->genres->pluck('name')->values()->all(),
+            'datePublished' => $anime->release_year ? (string) $anime->release_year : null,
+        ];
+
+        if ($anime->type !== 'movie') {
+            $animeSchema['numberOfEpisodes'] = $anime->episodesTotal();
+        }
+
+        if ((float) $anime->rating > 0) {
+            $animeSchema['aggregateRating'] = [
+                '@type' => 'AggregateRating',
+                'ratingValue' => (float) $anime->rating,
+                'bestRating' => 10,
+                'ratingCount' => max(1, (int) $anime->views),
+            ];
+        }
+
+        $animeSchema = array_filter($animeSchema, fn ($value) => $value !== null && $value !== '');
+
+        $breadcrumbSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'الرئيسية', 'item' => route('home')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $anime->type === 'movie' ? 'الأفلام' : 'المسلسلات', 'item' => $anime->type === 'movie' ? route('movies') : route('series')],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $anime->title_ar, 'item' => route('anime.show', $anime)],
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">@json($animeSchema)</script>
+    <script type="application/ld+json">@json($breadcrumbSchema)</script>
+@endsection
 
 @section('content')
+    <nav class="breadcrumbs section-breadcrumbs" aria-label="مسار الصفحة">
+        <a href="{{ route('home') }}">الرئيسية</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="{{ $anime->type === 'movie' ? route('movies') : route('series') }}">{{ $anime->type === 'movie' ? 'الأفلام' : 'المسلسلات' }}</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span class="current">{{ $anime->title_ar }}</span>
+    </nav>
+
     <div class="detail-hero">
         @if ($anime->cover_url || $anime->poster_url)
             <div class="detail-bg" aria-hidden="true">
