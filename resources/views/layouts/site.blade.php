@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    @include('partials.monetag')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0f0c0a">
@@ -71,6 +72,9 @@
                 <a href="{{ route('series') }}">المسلسلات</a>
                 <a href="{{ route('movies') }}">الأفلام</a>
                 <a href="{{ route('browse') }}">كل الأعمال</a>
+                @if (config('monetag.enabled'))
+                    <a href="{{ config('monetag.direct_link') }}" target="_blank" rel="noopener noreferrer sponsored">عروض</a>
+                @endif
                 <a href="{{ route('admin.login') }}">لوحة التحكم</a>
             </div>
         </div>

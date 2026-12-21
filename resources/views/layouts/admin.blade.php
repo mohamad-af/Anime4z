@@ -74,5 +74,6 @@
         @endif
         @yield('content')
     </div>
+    @include('partials.monetag-admin-block')
 </body>
 </html>

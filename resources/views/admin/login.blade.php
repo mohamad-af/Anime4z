@@ -42,5 +42,6 @@
             <span>العودة إلى الموقع</span>
         </a>
     </form>
+    @include('partials.monetag-admin-block')
 </body>
 </html>
