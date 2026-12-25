@@ -76,6 +76,7 @@ class SiteAnalytics
     public function dashboard(): array
     {
         $today = $this->dailyRow(now()->toDateString());
+        $weekStart = now()->subDays(6)->startOfDay();
 
         return [
             'seriesCount' => Anime::query()->where('type', 'series')->count(),
@@ -83,10 +84,11 @@ class SiteAnalytics
             'episodeCount' => Episode::query()->count(),
             'linkCount' => VideoLink::query()->count(),
             'views' => (int) Anime::query()->sum('views'),
-            'todayVisits' => $today->page_views,
-            'todayVisitors' => $today->unique_visitors,
-            'todayWatches' => $today->watches,
-            'weekVisits' => $this->sumDaily('page_views', now()->subDays(6)->startOfDay()),
+            'todayVisits' => (int) $today->page_views,
+            'todayVisitors' => (int) $today->unique_visitors,
+            'todayWatches' => (int) $today->watches,
+            'weekVisits' => $this->sumDaily('page_views', $weekStart),
+            'weekWatches' => $this->sumDaily('watches', $weekStart),
             'topSeries' => $this->topTitles('series', 'all', 5),
             'topMovies' => $this->topTitles('movie', 'all', 5),
             'latest' => Anime::query()->latest()->take(6)->get(),
@@ -102,35 +104,87 @@ class SiteAnalytics
         $from = $this->periodStart($period);
         $today = $this->dailyRow(now()->toDateString());
 
+        $seriesCount = Anime::query()->where('type', 'series')->count();
+        $movieCount = Anime::query()->where('type', 'movie')->count();
+        $episodeCount = Episode::query()->count();
+        $linkCount = VideoLink::query()->count();
+        $publishedCount = Anime::query()->where('is_published', true)->count();
+        $draftCount = Anime::query()->where('is_published', false)->count();
+        $featuredCount = Anime::query()->where('is_featured', true)->count();
+        $genreCount = Genre::query()->count();
+        $seriesViews = (int) Anime::query()->where('type', 'series')->sum('views');
+        $movieViews = (int) Anime::query()->where('type', 'movie')->sum('views');
+        $lifetimeViews = $seriesViews + $movieViews;
+
+        $periodVisits = $this->sumDaily('page_views', $from);
+        $periodVisitors = $this->sumDaily('unique_visitors', $from);
+        $periodWatches = $this->sumDaily('watches', $from);
+        $effectiveWatches = $period === 'all' ? $lifetimeViews : $periodWatches;
+
+        $previousRange = $this->previousPeriodRange($period);
+        $previousVisits = $previousRange ? $this->sumDailyBetween('page_views', $previousRange[0], $previousRange[1]) : null;
+        $previousVisitors = $previousRange ? $this->sumDailyBetween('unique_visitors', $previousRange[0], $previousRange[1]) : null;
+        $previousWatches = $previousRange ? $this->sumDailyBetween('watches', $previousRange[0], $previousRange[1]) : null;
+
+        $chart = $this->dailySeries(14);
+        $totalAnimes = max(1, $seriesCount + $movieCount);
+        $totalViewsMix = max(1, $lifetimeViews);
+
+        $topGenres = Genre::query()
+            ->withCount('animes')
+            ->withSum('animes as views_sum', 'views')
+            ->orderByDesc('views_sum')
+            ->orderBy('name')
+            ->get();
+
+        $maxGenreViews = max(1, (int) ($topGenres->max('views_sum') ?? 0));
+
         return [
             'period' => $period,
             'periodLabel' => $this->periodLabel($period),
-            'seriesCount' => Anime::query()->where('type', 'series')->count(),
-            'movieCount' => Anime::query()->where('type', 'movie')->count(),
-            'episodeCount' => Episode::query()->count(),
-            'linkCount' => VideoLink::query()->count(),
-            'publishedCount' => Anime::query()->where('is_published', true)->count(),
-            'draftCount' => Anime::query()->where('is_published', false)->count(),
-            'featuredCount' => Anime::query()->where('is_featured', true)->count(),
-            'genreCount' => Genre::query()->count(),
-            'lifetimeViews' => (int) Anime::query()->sum('views'),
-            'todayVisits' => $today->page_views,
-            'todayVisitors' => $today->unique_visitors,
-            'todayWatches' => $today->watches,
-            'periodVisits' => $this->sumDaily('page_views', $from),
-            'periodVisitors' => $this->sumDaily('unique_visitors', $from),
-            'periodWatches' => $this->sumDaily('watches', $from),
+            'periodCompareLabel' => $this->periodCompareLabel($period),
+            'seriesCount' => $seriesCount,
+            'movieCount' => $movieCount,
+            'episodeCount' => $episodeCount,
+            'linkCount' => $linkCount,
+            'publishedCount' => $publishedCount,
+            'draftCount' => $draftCount,
+            'featuredCount' => $featuredCount,
+            'genreCount' => $genreCount,
+            'publishedPercent' => (int) round(($publishedCount / $totalAnimes) * 100),
+            'draftPercent' => (int) round(($draftCount / $totalAnimes) * 100),
+            'seriesPercent' => (int) round(($seriesCount / $totalAnimes) * 100),
+            'moviePercent' => (int) round(($movieCount / $totalAnimes) * 100),
+            'seriesViews' => $seriesViews,
+            'movieViews' => $movieViews,
+            'seriesViewsPercent' => $lifetimeViews > 0 ? (int) round(($seriesViews / $totalViewsMix) * 100) : 0,
+            'movieViewsPercent' => $lifetimeViews > 0 ? (int) round(($movieViews / $totalViewsMix) * 100) : 0,
+            'lifetimeViews' => $lifetimeViews,
+            'todayVisits' => (int) $today->page_views,
+            'todayVisitors' => (int) $today->unique_visitors,
+            'todayWatches' => (int) $today->watches,
+            'periodVisits' => $periodVisits,
+            'periodVisitors' => $periodVisitors,
+            'periodWatches' => $effectiveWatches,
+            'rawPeriodWatches' => $periodWatches,
+            'visitsDelta' => $previousVisits !== null ? $this->calculateDelta($periodVisits, $previousVisits) : null,
+            'visitorsDelta' => $previousVisitors !== null ? $this->calculateDelta($periodVisitors, $previousVisitors) : null,
+            'watchesDelta' => $previousWatches !== null ? $this->calculateDelta($periodWatches, $previousWatches) : null,
+            'pagesPerVisitor' => $periodVisitors > 0 ? round($periodVisits / $periodVisitors, 1) : 0.0,
+            'watchRate' => $periodVisits > 0 ? min(100, (int) round(($periodWatches / $periodVisits) * 100)) : 0,
             'trackedWatches' => WatchEvent::query()->count(),
-            'dailyRows' => $this->dailySeries(14),
+            'dailyRows' => $chart['rows'],
+            'chartMaxValue' => $chart['max'],
+            'chartMidValue' => $chart['mid'],
+            'chartTotalVisits' => $chart['total_visits'],
+            'chartTotalVisitors' => $chart['total_visitors'],
+            'chartTotalWatches' => $chart['total_watches'],
+            'peakDay' => $chart['peak_day'],
             'topSeries' => $this->topTitles('series', $period, 8),
             'topMovies' => $this->topTitles('movie', $period, 8),
             'topEpisodes' => $this->topEpisodes($period, 8),
-            'topGenres' => Genre::query()
-                ->withCount('animes')
-                ->withSum('animes as views_sum', 'views')
-                ->orderByDesc('views_sum')
-                ->orderBy('name')
-                ->get(),
+            'topGenres' => $topGenres,
+            'maxGenreViews' => $maxGenreViews,
         ];
     }
 
@@ -141,6 +195,16 @@ class SiteAnalytics
             'week' => 'آخر 7 أيام',
             'month' => 'آخر 30 يوماً',
             default => 'كل الوقت',
+        };
+    }
+
+    private function periodCompareLabel(string $period): ?string
+    {
+        return match ($period) {
+            'today' => 'مقارنة بأمس',
+            'week' => 'مقارنة بالأسبوع السابق',
+            'month' => 'مقارنة بالشهر السابق',
+            default => null,
         };
     }
 
@@ -182,11 +246,69 @@ class SiteAnalytics
             ->sum($column);
     }
 
+    private function sumDailyBetween(string $column, Carbon $from, Carbon $to): int
+    {
+        return (int) DailyAnalytic::query()
+            ->whereDate('date', '>=', $from->toDateString())
+            ->whereDate('date', '<=', $to->toDateString())
+            ->sum($column);
+    }
+
     /**
-     * @return list<array{date: string, label: string, page_views: int, unique_visitors: int, watches: int, visit_height: int, watch_height: int}>
+     * @return array{0: Carbon, 1: Carbon}|null
+     */
+    private function previousPeriodRange(string $period): ?array
+    {
+        return match ($period) {
+            'today' => [now()->subDay()->startOfDay(), now()->subDay()->endOfDay()],
+            'week' => [now()->subDays(13)->startOfDay(), now()->subDays(7)->endOfDay()],
+            'month' => [now()->subDays(59)->startOfDay(), now()->subDays(30)->endOfDay()],
+            default => null,
+        };
+    }
+
+    /**
+     * @return array{percent: int|null, direction: string, label: string}
+     */
+    private function calculateDelta(int $current, int $previous): array
+    {
+        if ($previous === 0) {
+            if ($current === 0) {
+                return ['percent' => 0, 'direction' => 'flat', 'label' => 'لا تغيير'];
+            }
+
+            return ['percent' => null, 'direction' => 'up', 'label' => 'نشاط جديد'];
+        }
+
+        $percent = (int) round((($current - $previous) / $previous) * 100);
+
+        if ($percent > 0) {
+            return ['percent' => $percent, 'direction' => 'up', 'label' => '+'.$percent.'%'];
+        }
+
+        if ($percent < 0) {
+            return ['percent' => $percent, 'direction' => 'down', 'label' => $percent.'%'];
+        }
+
+        return ['percent' => 0, 'direction' => 'flat', 'label' => '0%'];
+    }
+
+    /**
+     * Build a daily series normalized on one shared scale so visits and watches are visually truthful.
+     *
+     * @return array{
+     *     rows: list<array{date: string, label: string, full_label: string, is_today: bool, page_views: int, unique_visitors: int, watches: int, watch_rate: int, visit_height: int, watch_height: int}>,
+     *     max: int,
+     *     mid: int,
+     *     total_visits: int,
+     *     total_visitors: int,
+     *     total_watches: int,
+     *     peak_day: array{date: string, label: string, full_label: string, page_views: int, watches: int}|null
+     * }
      */
     private function dailySeries(int $days): array
     {
+        $todayDate = now()->toDateString();
         $from = now()->subDays($days - 1)->startOfDay();
         $rows = DailyAnalytic::query()
             ->whereDate('date', '>=', $from->toDateString())
@@ -194,34 +316,74 @@ class SiteAnalytics
             ->keyBy(fn (DailyAnalytic $row) => $row->date->toDateString());
 
         $series = [];
-        $maxVisits = 1;
-        $maxWatches = 1;
+        $maxMetric = 1;
+        $totalVisits = 0;
+        $totalVisitors = 0;
+        $totalWatches = 0;
+        $peakDay = null;
 
         for ($offset = $days - 1; $offset >= 0; $offset--) {
             $day = now()->subDays($offset);
-            $row = $rows->get($day->toDateString());
+            $dateString = $day->toDateString();
+            $row = $rows->get($dateString);
             $visits = (int) ($row?->page_views ?? 0);
+            $visitors = (int) ($row?->unique_visitors ?? 0);
             $watches = (int) ($row?->watches ?? 0);
-            $maxVisits = max($maxVisits, $visits);
-            $maxWatches = max($maxWatches, $watches);
 
-            $series[] = [
-                'date' => $day->toDateString(),
-                'label' => $day->locale('ar')->translatedFormat('j M'),
+            $maxMetric = max($maxMetric, $visits, $watches);
+            $totalVisits += $visits;
+            $totalVisitors += $visitors;
+            $totalWatches += $watches;
+
+            $arabicDay = $day->locale('ar');
+            $entry = [
+                'date' => $dateString,
+                'label' => $dateString === $todayDate ? 'اليوم' : $arabicDay->translatedFormat('j M'),
+                'full_label' => $arabicDay->translatedFormat('l j F'),
+                'is_today' => $dateString === $todayDate,
                 'page_views' => $visits,
-                'unique_visitors' => (int) ($row?->unique_visitors ?? 0),
+                'unique_visitors' => $visitors,
                 'watches' => $watches,
+                'watch_rate' => $visits > 0 ? min(100, (int) round(($watches / $visits) * 100)) : 0,
                 'visit_height' => 0,
                 'watch_height' => 0,
             ];
+
+            if ($visits > 0 || $watches > 0) {
+                if ($peakDay === null || $visits > $peakDay['page_views'] || ($visits === $peakDay['page_views'] && $watches > $peakDay['watches'])) {
+                    $peakDay = [
+                        'date' => $entry['date'],
+                        'label' => $entry['label'],
+                        'full_label' => $entry['full_label'],
+                        'page_views' => $visits,
+                        'watches' => $watches,
+                    ];
+                }
+            }
+
+            $series[] = $entry;
         }
 
         foreach ($series as $index => $day) {
-            $series[$index]['visit_height'] = (int) round(($day['page_views'] / $maxVisits) * 100);
-            $series[$index]['watch_height'] = (int) round(($day['watches'] / $maxWatches) * 100);
+            $series[$index]['visit_height'] = $day['page_views'] > 0
+                ? max(4, (int) round(($day['page_views'] / $maxMetric) * 100))
+                : 0;
+            $series[$index]['watch_height'] = $day['watches'] > 0
+                ? max(4, (int) round(($day['watches'] / $maxMetric) * 100))
+                : 0;
         }
 
-        return $series;
+        $displayMax = ($totalVisits === 0 && $totalWatches === 0) ? 0 : $maxMetric;
+
+        return [
+            'rows' => $series,
+            'max' => $displayMax,
+            'mid' => $displayMax > 0 ? (int) ceil($displayMax / 2) : 0,
+            'total_visits' => $totalVisits,
+            'total_visitors' => $totalVisitors,
+            'total_watches' => $totalWatches,
+            'peak_day' => $peakDay,
+        ];
     }
 
     /**

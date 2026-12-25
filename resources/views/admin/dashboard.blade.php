@@ -9,7 +9,10 @@
             <h1>لوحة التحكم</h1>
         </div>
         <div class="page-head-actions">
-            <a class="button ghost" href="{{ route('admin.analytics') }}">الإحصائيات</a>
+            <a class="button ghost" href="{{ route('admin.analytics') }}">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>
+                <span>تحليل الإحصائيات</span>
+            </a>
             <a class="button" href="{{ route('admin.animes.create') }}">
                 <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
                 <span>إضافة عمل</span>
@@ -17,7 +20,11 @@
         </div>
     </header>
 
-    <div class="stat-grid">
+    <div class="section-mini-head">
+        <h2>أداء اليوم والأسبوع</h2>
+        <a href="{{ route('admin.analytics') }}">التفاصيل الكاملة ←</a>
+    </div>
+    <div class="stat-grid stat-grid-4">
         <article class="stat-card">
             <span class="stat-label">زيارات اليوم</span>
             <strong class="stat-value">{{ number_format($todayVisits) }}</strong>
@@ -31,35 +38,31 @@
             <strong class="stat-value">{{ number_format($todayWatches) }}</strong>
         </article>
         <article class="stat-card">
-            <span class="stat-label">زيارات 7 أيام</span>
+            <span class="stat-label">زيارات آخر 7 أيام</span>
             <strong class="stat-value">{{ number_format($weekVisits) }}</strong>
-        </article>
-        <article class="stat-card">
-            <span class="stat-label">كل المشاهدات</span>
-            <strong class="stat-value">{{ number_format($views) }}</strong>
         </article>
     </div>
 
-    <div class="stat-grid">
-        <article class="stat-card">
+    <div class="section-mini-head">
+        <h2>ملخص المكتبة</h2>
+        <span class="muted-note tabular">إجمالي المشاهدات: {{ number_format($views) }}</span>
+    </div>
+    <div class="stat-grid stat-grid-4">
+        <article class="stat-card is-subtle">
             <span class="stat-label">مسلسلات</span>
-            <strong class="stat-value">{{ $seriesCount }}</strong>
+            <strong class="stat-value">{{ number_format($seriesCount) }}</strong>
         </article>
-        <article class="stat-card">
+        <article class="stat-card is-subtle">
             <span class="stat-label">أفلام</span>
-            <strong class="stat-value">{{ $movieCount }}</strong>
+            <strong class="stat-value">{{ number_format($movieCount) }}</strong>
         </article>
-        <article class="stat-card">
+        <article class="stat-card is-subtle">
             <span class="stat-label">حلقات</span>
-            <strong class="stat-value">{{ $episodeCount }}</strong>
+            <strong class="stat-value">{{ number_format($episodeCount) }}</strong>
         </article>
-        <article class="stat-card">
+        <article class="stat-card is-subtle">
             <span class="stat-label">روابط</span>
-            <strong class="stat-value">{{ $linkCount }}</strong>
-        </article>
-        <article class="stat-card">
-            <span class="stat-label">مشاهدات</span>
-            <strong class="stat-value">{{ number_format($views) }}</strong>
+            <strong class="stat-value">{{ number_format($linkCount) }}</strong>
         </article>
     </div>
 
@@ -67,7 +70,7 @@
         <section class="panel">
             <div class="panel-head">
                 <h2>أكثر المسلسلات مشاهدة</h2>
-                <a class="button tiny ghost" href="{{ route('admin.analytics') }}">كل الإحصائيات</a>
+                <a class="button tiny ghost" href="{{ route('admin.analytics', ['period' => 'all']) }}">كل الإحصائيات</a>
             </div>
             @include('admin.partials.analytics-rank', ['items' => $topSeries, 'period' => 'all', 'empty' => 'لا توجد مسلسلات بعد.'])
         </section>
