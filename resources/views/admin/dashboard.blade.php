@@ -8,11 +8,37 @@
             <p class="kicker">Anime4z</p>
             <h1>لوحة التحكم</h1>
         </div>
-        <a class="button" href="{{ route('admin.animes.create') }}">
-            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-            <span>إضافة عمل</span>
-        </a>
+        <div class="page-head-actions">
+            <a class="button ghost" href="{{ route('admin.analytics') }}">الإحصائيات</a>
+            <a class="button" href="{{ route('admin.animes.create') }}">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                <span>إضافة عمل</span>
+            </a>
+        </div>
     </header>
+
+    <div class="stat-grid">
+        <article class="stat-card">
+            <span class="stat-label">زيارات اليوم</span>
+            <strong class="stat-value">{{ number_format($todayVisits) }}</strong>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">زوار اليوم</span>
+            <strong class="stat-value">{{ number_format($todayVisitors) }}</strong>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">مشاهدات اليوم</span>
+            <strong class="stat-value">{{ number_format($todayWatches) }}</strong>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">زيارات 7 أيام</span>
+            <strong class="stat-value">{{ number_format($weekVisits) }}</strong>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">كل المشاهدات</span>
+            <strong class="stat-value">{{ number_format($views) }}</strong>
+        </article>
+    </div>
 
     <div class="stat-grid">
         <article class="stat-card">
@@ -35,6 +61,23 @@
             <span class="stat-label">مشاهدات</span>
             <strong class="stat-value">{{ number_format($views) }}</strong>
         </article>
+    </div>
+
+    <div class="analytics-split">
+        <section class="panel">
+            <div class="panel-head">
+                <h2>أكثر المسلسلات مشاهدة</h2>
+                <a class="button tiny ghost" href="{{ route('admin.analytics') }}">كل الإحصائيات</a>
+            </div>
+            @include('admin.partials.analytics-rank', ['items' => $topSeries, 'period' => 'all', 'empty' => 'لا توجد مسلسلات بعد.'])
+        </section>
+        <section class="panel">
+            <div class="panel-head">
+                <h2>أكثر الأفلام مشاهدة</h2>
+                <a class="button tiny ghost" href="{{ route('admin.analytics', ['period' => 'all']) }}">كل الإحصائيات</a>
+            </div>
+            @include('admin.partials.analytics-rank', ['items' => $topMovies, 'period' => 'all', 'empty' => 'لا توجد أفلام بعد.'])
+        </section>
     </div>
 
     <details class="panel guide-panel">

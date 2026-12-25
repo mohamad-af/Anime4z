@@ -72,6 +72,11 @@ class Anime extends Model
         return $this->hasMany(Episode::class);
     }
 
+    public function watchEvents(): HasMany
+    {
+        return $this->hasMany(WatchEvent::class);
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_published', true);

@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Anime;
 use App\Models\Episode;
+use App\Support\SiteAnalytics;
 use Illuminate\View\View;
 
 class WatchController extends Controller
 {
-    public function show(Anime $anime, Episode $episode): View
+    public function show(Anime $anime, Episode $episode, SiteAnalytics $analytics): View
     {
         abort_unless($anime->is_published, 404);
         abort_unless($episode->anime_id === $anime->id, 404);
@@ -27,7 +28,7 @@ class WatchController extends Controller
         $sessionKey = 'viewed-episode-'.$episode->id;
 
         if (! session()->has($sessionKey)) {
-            $anime->increment('views');
+            $analytics->recordWatch($anime, $episode);
             session([$sessionKey => true]);
         }
 

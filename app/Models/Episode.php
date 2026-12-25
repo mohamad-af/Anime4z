@@ -29,6 +29,7 @@ class Episode extends Model
         return [
             'number' => 'integer',
             'released_on' => 'date',
+            'views' => 'integer',
         ];
     }
 
@@ -61,6 +62,11 @@ class Episode extends Model
             ->where('purpose', 'download')
             ->orderBy('sort_order')
             ->orderBy('id');
+    }
+
+    public function watchEvents(): HasMany
+    {
+        return $this->hasMany(WatchEvent::class);
     }
 
     public function label(): string

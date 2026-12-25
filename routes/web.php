@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AnimeController as AdminAnimeController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -31,6 +32,7 @@ Route::post('/admin/login', [AuthController::class, 'login'])->name('admin.login
 Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
 
     Route::get('/genres', [AdminGenreController::class, 'index'])->name('genres.index');
     Route::post('/genres', [AdminGenreController::class, 'store'])->name('genres.store');

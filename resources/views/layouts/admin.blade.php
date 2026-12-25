@@ -28,6 +28,10 @@
                 <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
                 <span>نظرة عامة</span>
             </a>
+            <a href="{{ route('admin.analytics') }}" @class(['is-active' => request()->routeIs('admin.analytics')])>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>
+                <span>الإحصائيات</span>
+            </a>
             <a href="{{ route('admin.animes.index') }}" @class(['is-active' => request()->routeIs('admin.animes.index') || request()->routeIs('admin.animes.edit') || request()->routeIs('admin.animes.episodes')])>
                 <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
                 <span>الأعمال</span>
